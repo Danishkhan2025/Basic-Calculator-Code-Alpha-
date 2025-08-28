@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Calculator</title>
+</head>
+
+<body>
+    <div class="container">
+        <h1> Calculator</h1>
+        <div class="calculator">
+
+            <input type="text" id="screen" name="screen">
+            <table>
+                <tr>
+
+                    <td><button>(</button></td>
+                    <td> <button>)</button></td>
+                    <td> <button>C</button></td>
+                    <td> <button>DEL</button></td>
+                </tr>
+
+                <tr>
+
+                    <td><button>9</button></td>
+                    <td> <button>8</button></td>
+                    <td> <button>7</button></td>
+                    <td> <button>*</button></td>
+                </tr>
+
+                <tr>
+
+                    <td><button>6</button></td>
+                    <td> <button>5</button></td>
+                    <td> <button>4</button></td>
+                    <td> <button>/</button></td>
+                </tr>
+
+                <tr>
+
+                    <td><button>3</button></td>
+                    <td> <button>2</button></td>
+                    <td> <button>1</button></td>
+                    <td> <button>+</button></td>
+                </tr>
+                <tr>
+
+                    <td><button>0</button></td>
+                    <td> <button>.</button></td>
+                    <td> <button>=</button></td>
+                    <td> <button>-</button></td>
+                </tr>
+
+            </table>
+
+
+        </div>
+    </div>
+    <script>
+        // let screen = document.getElementById('screen');
+        // buttons = document.querySelectorAll('button');
+        // let screenValue = '';
+
+        // for (item of buttons) {
+        //     item.addEventListener('click', (e) => {
+        //         buttonText = e.target.innerText;
+        //         console.log('button text is', buttonText);
+        //         if (buttonText == 'X') {
+        //             buttonText += '*';
+        //             screenValue += buttonText;
+        //             screen.value = screenValue;
+
+
+        //         } else if (buttonText == 'C') {
+        //             screen.value = screenValue;
+        //             screenValue = "";
+
+        //         } else if (buttonText == '=') {
+        //             screen.value = eval(screenValue);
+
+        //         } else {
+        //             screenValue += buttonText;
+        //             screen.value = screenValue;
+        //         }
+
+
+
+
+
+        //     })
+
+        // }
+        let screen = document.getElementById('screen');
+let buttons = document.querySelectorAll('button');
+let screenValue = '';
+
+// Handle button clicks
+for (let item of buttons) {
+  item.addEventListener('click', (e) => {
+    handleInput(e.target.innerText);
+  });
+}
+// Handle keyboard input
+document.addEventListener('keydown', (e) => {
+  let key = e.key;
+
+  if (/^[0-9]$/.test(key)) {
+    handleInput(key); // digits
+  } 
+  else if (['+', '-', '*', '/'].includes(key)) {
+    handleInput(key);
+  }
+  else if (key === 'Enter' || key === '=') {
+    e.preventDefault(); // stop form submission if inside form
+    handleInput('=');
+  }
+  else if (key === 'Backspace') {
+    handleInput('DEL');
+  }
+  else if (key === 'Escape') {
+    handleInput('C');
+  }
+  else if (key === '.') {
+    handleInput('.');
+  }
+});
+
+// Function to handle input with validation
+function handleInput(buttonText) {
+  console.log('input is', buttonText);
+
+  if (buttonText === 'X') {
+    buttonText = '*'; // use * for multiplication
+  }
+
+  if (buttonText === 'C') {
+    screenValue = ""; // clear all
+    screen.value = screenValue;
+    return;
+  } 
+
+  if (buttonText === 'DEL') {
+    screenValue = screenValue.slice(0, -1); // delete last
+    screen.value = screenValue;
+    return;
+  }
+
+  if (buttonText === '=') {
+    try {
+      if (screenValue.trim() === "") return; // no empty eval
+      screen.value = eval(screenValue); // calculate
+      screenValue = screen.value;       // keep result
+    } catch {
+      screen.value = "Error";
+      screenValue = "";
+    }
+    return;
+  }
+
+  // ✅ Validation rules
+  const lastChar = screenValue.slice(-1);
+
+  // Prevent starting with operator (except minus for negative numbers)
+  if (screenValue === "" && ['+', '*', '/', '.'].includes(buttonText)) {
+    return;
+  }
+
+  // Prevent duplicate operators (like ++, **, //)
+  if (['+', '-', '*', '/'].includes(lastChar) && ['+', '-', '*', '/'].includes(buttonText)) {
+    return;
+  }
+
+  // Prevent multiple decimals in the same number
+  if (buttonText === '.') {
+    // split by operators to check current number
+    let parts = screenValue.split(/[+\-*/]/);
+    let currentNumber = parts[parts.length - 1];
+    if (currentNumber.includes('.')) return; 
+  }
+
+  // Add to expression
+  screenValue += buttonText;
+  screen.value = screenValue;
+}
+
+
+
+
+    </script>
+
+
+
+</body>
+
+</html>
